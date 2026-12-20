@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>STARBREAKER — Tactical Arena Shooter</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="gameCanvas" aria-label="Starbreaker shooting game canvas"></canvas>
+
+    <!-- In-Game Minimal HUD -->
+    <div id="hud" class="hud hidden">
+      <div class="hud-top">
+        <div class="hud-group hud-left">
+          <div class="stat-bar-wrap">
+            <div class="bar-label">
+              <span>HULL</span>
+              <span id="hpText">100 / 100</span>
+            </div>
+            <div class="bar-track hp-track">
+              <div id="hpFill" class="bar-fill hp-fill"></div>
+            </div>
+          </div>
+          <div class="stat-bar-wrap">
+            <div class="bar-label">
+              <span>SHIELD</span>
+              <span id="shieldText">50 / 50</span>
+            </div>
+            <div class="bar-track shield-track">
+              <div id="shieldFill" class="bar-fill shield-fill"></div>
+            </div>
+          </div>
+          <div class="hud-pills">
+            <span class="pill" id="weaponPill">BLASTER</span>
+            <span class="pill pill-accent" id="bombPill">EMP [E] x2</span>
+            <span class="pill pill-dash" id="dashPill">DASH READY</span>
+          </div>
+        </div>
+
+        <div class="hud-group hud-center">
+          <div id="levelBadge" class="level-badge">SECTOR 01</div>
+          <div id="levelTitle" class="level-title">PERIMETER BREACH</div>
+          <div id="waveStatus" class="wave-status">WAVE 1 / 3</div>
+          <div id="bossBarWrap" class="boss-bar-wrap hidden">
+            <div id="bossName" class="boss-name">GATEKEEPER MK-I</div>
+            <div class="bar-track boss-track">
+              <div id="bossFill" class="bar-fill boss-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-group hud-right">
+          <div class="score-block">
+            <span class="score-label">SCORE</span>
+            <span id="scoreText" class="score-value">0</span>
+          </div>
+          <div id="comboWrap" class="combo-wrap hidden">
+            <span id="comboText" class="combo-text">x1</span>
+            <div class="combo-track"><div id="comboFill" class="combo-fill"></div></div>
+          </div>
+          <div class="hud-actions">
+            <button id="muteBtn" class="icon-btn" title="Toggle Audio (M)" aria-label="Toggle Audio">🔊</button>
+            <button id="pauseBtn" class="icon-btn" title="Pause (Esc / P)" aria-label="Pause">⏸</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subtle Bottom Control Hint -->
+      <div class="hud-bottom">
+        <div class="control-chips">
+          <span><kbd>WASD</kbd> Move</span>
+          <span><kbd>MOUSE</kbd> Aim &amp; Shoot</span>
+          <span><kbd>SPACE</kbd> Dash</span>
+          <span><kbd>E</kbd> / <kbd>RMB</kbd> EMP Bomb</span>
+          <span><kbd>F</kbd> Auto-Fire</span>
+        </div>
+        <div class="enemies-left" id="enemiesLeft">HOSTILES: 0</div>
+      </div>
+    </div>
+
+    <!-- Boss / Wave Announcement Banner -->
+    <div id="banner" class="banner hidden">
+      <div id="bannerSub" class="banner-sub">INCOMING</div>
+      <div id="bannerMain" class="banner-main">WAVE 1</div>
+    </div>
+
+    <!-- Title Screen Overlay -->
+    <div id="titleOverlay" class="overlay">
+      <div class="panel title-panel">
+        <div class="eyebrow">5-SECTOR ARCADE SHOOTER</div>
+        <h1 class="game-logo">STAR<span>BREAKER</span></h1>
+        <p class="tagline">Clear five escalating orbital sectors, upgrade your rig between waves, and dismantle every dreadnought boss.</p>
+
+        <div class="level-select-wrap">
+          <div class="section-label">
+            <span>SELECT SECTOR</span>
+            <span id="bestScoreLabel" class="best-label">BEST: 0</span>
+          </div>
+          <div id="levelGrid" class="level-grid"></div>
+        </div>
+
+        <div class="btn-row">
+          <button id="playBtn" class="btn btn-primary btn-lg">LAUNCH MISSION</button>
+          <button id="titleMuteBtn" class="btn btn-ghost" aria-label="Toggle Sound">SOUND: ON</button>
+        </div>
+
+        <div class="title-controls">
+          <span><kbd>WASD</kbd> / Arrows Move</span>
+          <span><kbd>Mouse</kbd> Aim &amp; Fire</span>
+          <span><kbd>Space</kbd> / <kbd>Shift</kbd> Dash</span>
+          <span><kbd>RMB</kbd> / <kbd>E</kbd> EMP Pulse</span>
+          <span><kbd>F</kbd> Toggle Auto-Fire</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div id="pauseOverlay" class="overlay hidden">
+      <div class="panel compact-panel">
+        <div class="eyebrow">SYSTEM STANDBY</div>
+        <h2 class="panel-title">PAUSED</h2>
+        <div class="btn-stack">
+          <button id="resumeBtn" class="btn btn-primary">RESUME</button>
+          <button id="restartLevelBtn" class="btn btn-secondary">RESTART SECTOR</button>
+          <button id="pauseMenuBtn" class="btn btn-ghost">RETURN TO TITLE</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Between-Level Upgrade Overlay -->
+    <div id="upgradeOverlay" class="overlay hidden">
+      <div class="panel upgrade-panel">
+        <div class="eyebrow" id="clearEyebrow">SECTOR 01 CLEARED</div>
+        <h2 class="panel-title">SELECT UPGRADE</h2>
+        <div id="clearStatsRow" class="mini-stats"></div>
+        <div id="upgradeGrid" class="upgrade-grid"></div>
+      </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div id="gameOverOverlay" class="overlay hidden">
+      <div class="panel compact-panel">
+        <div class="eyebrow danger-text">HULL BREACHED</div>
+        <h2 class="panel-title">MISSION FAILED</h2>
+        <div id="gameOverStats" class="stats-grid"></div>
+        <div class="btn-stack">
+          <button id="retryBtn" class="btn btn-primary">RETRY SECTOR</button>
+          <button id="gameOverMenuBtn" class="btn btn-ghost">SECTOR SELECT</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Victory Overlay -->
+    <div id="victoryOverlay" class="overlay hidden">
+      <div class="panel compact-panel victory-panel">
+        <div class="eyebrow success-text">ALL 5 SECTORS SECURED</div>
+        <h2 class="panel-title">VICTORY</h2>
+        <div id="victoryGrade" class="grade-badge">S</div>
+        <div id="victoryStats" class="stats-grid"></div>
+        <div class="btn-stack">
+          <button id="playAgainBtn" class="btn btn-primary">PLAY AGAIN</button>
+          <button id="victoryMenuBtn" class="btn btn-ghost">SECTOR SELECT</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="src/audio.js"></script>
+  <script src="src/levels.js"></script>
+  <script src="src/game.js"></script>
+</body>
+</html>
